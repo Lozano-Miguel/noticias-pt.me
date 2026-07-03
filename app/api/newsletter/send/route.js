@@ -2,19 +2,11 @@ import { NextResponse } from "next/server";
 import { Resend } from 'resend'
 
 import sql from "../../../../lib/db";
+import { escapeHtml } from "../../../../lib/escapeHtml";
 
 export const maxDuration = 60;
 
 const resend = new Resend(process.env.RESEND_API_KEY)
-
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 function buildEmailHTML(summary, { dateLabel, unsubscribeEmail }) {
   const points = Array.isArray(summary?.points) ? summary.points : [];

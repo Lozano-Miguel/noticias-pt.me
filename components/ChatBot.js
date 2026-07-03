@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { escapeHtml } from "../lib/escapeHtml";
+
 const PRESETS = [
   "Resume-me o dia em 30 segundos",
   "O que se passa no desporto hoje?",
@@ -149,7 +151,7 @@ export default function ChatBot() {
                             key={j}
                             className="text-sm leading-relaxed"
                             dangerouslySetInnerHTML={{
-                              __html: line.replace(
+                              __html: escapeHtml(line).replace(
                                 /\*\*(.*?)\*\*/g,
                                 "<strong>$1</strong>",
                               ),
