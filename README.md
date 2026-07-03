@@ -21,12 +21,18 @@ DATABASE_URL=postgresql://...
 GROQ_API_KEY=...
 RESEND_API_KEY=...
 CRON_SECRET=...
+UNSUBSCRIBE_SECRET=...
 ```
 
-Gerar um valor seguro para `CRON_SECRET`:
+Gerar um valor seguro para `CRON_SECRET` e `UNSUBSCRIBE_SECRET`:
 ```bash
 openssl rand -hex 32
 ```
+
+`UNSUBSCRIBE_SECRET` assina os links de cancelamento de subscrição enviados por
+email (HMAC-SHA256), para que um pedido `GET` só desative um subscritor com uma
+assinatura válida — isto evita que scanners de email que pré-carregam links
+cancelem subscrições sem o utilizador clicar em nada.
 
 ```bash
 npm run dev
