@@ -3,12 +3,13 @@ import { Resend } from 'resend'
 
 import sql from "../../../../lib/db";
 import { escapeHtml } from "../../../../lib/escapeHtml";
+import { sign } from "../../../../lib/unsubscribeToken";
 
 export const maxDuration = 60;
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
-function buildEmailHTML(summary, { dateLabel, unsubscribeEmail }) {
+export function buildEmailHTML(summary, { dateLabel, unsubscribeEmail }) {
   const points = Array.isArray(summary?.points) ? summary.points : [];
   const safePoints = points.slice(0, 5).map((p) => ({
     text: escapeHtml(p?.text ?? ""),
@@ -17,7 +18,7 @@ function buildEmailHTML(summary, { dateLabel, unsubscribeEmail }) {
 
   const unsubscribeUrl = `https://noticias-pt.me/api/newsletter/unsubscribe?email=${encodeURIComponent(
     unsubscribeEmail
-  )}`;
+  )}&sig=${sign(unsubscribeEmail)}`;
 
   return `<!doctype html>
 <html>
