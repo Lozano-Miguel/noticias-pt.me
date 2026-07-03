@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import sql from "../../../lib/db";
 import deduplicateArticles from "../../../lib/deduplicate.js";
+import { escapeIlike } from "../../../lib/escapeIlike.js";
 
 export async function GET(request) {
   try {
@@ -37,7 +38,7 @@ export async function GET(request) {
     }
 
     const searchTerm = search?.trim() || "";
-    const searchPattern = searchTerm ? `%${searchTerm}%` : null;
+    const searchPattern = searchTerm ? `%${escapeIlike(searchTerm)}%` : null;
 
     const data = await sql`
       select id, title, description, url, image_url, published_at, source, category, is_paywall
