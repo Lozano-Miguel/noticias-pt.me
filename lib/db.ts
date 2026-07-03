@@ -1,5 +1,17 @@
 import postgres from 'postgres'
 
-const sql = postgres(process.env.DATABASE_URL as string)
+const databaseUrl = process.env.DATABASE_URL
+if (!databaseUrl) {
+  throw new Error(
+    'Missing required environment variable: DATABASE_URL. ' +
+    'Please set DATABASE_URL to your PostgreSQL connection string.'
+  )
+}
+
+const sql = postgres(databaseUrl, {
+  max: 10,
+  idle_timeout: 20,
+  connect_timeout: 10,
+})
 
 export default sql
