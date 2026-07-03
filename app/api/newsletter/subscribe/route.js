@@ -29,9 +29,7 @@ export async function POST(request) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    return NextResponse.json(
-      { error: error?.message ?? "internal_error" },
-      { status: 500 }
-    );
+    console.error("POST /api/newsletter/subscribe failed:", error);
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }

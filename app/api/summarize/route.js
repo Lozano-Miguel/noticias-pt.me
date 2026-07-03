@@ -144,6 +144,7 @@ export async function GET(request) {
       summary: { content: text, points, created_at: createdAt },
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("GET /api/summarize failed:", error);
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }

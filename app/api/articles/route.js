@@ -58,6 +58,7 @@ export async function GET(request) {
 
     return NextResponse.json(deduplicated);
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("GET /api/articles failed:", error);
+    return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }
 }
