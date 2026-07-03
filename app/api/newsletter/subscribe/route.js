@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import sql from "../../../../lib/db";
+import { isRateLimited } from "../../../../lib/ratelimit";
 
 function isValidEmail(email) {
   if (typeof email !== "string") return false;
@@ -11,9 +12,14 @@ function isValidEmail(email) {
 }
 
 export async function POST(request) {
+  if (isRateLimited(request, { limit: 3, windowMs: 60 * 60 * 1000 })) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
   try {
     const body = await request.json().catch(() => ({}));
-    const email = typeof body?.email === "string" ? body.email.trim() : "";
+    const email =
+      typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
 
     if (!isValidEmail(email)) {
       return NextResponse.json({ error: "invalid_email" }, { status: 400 });
