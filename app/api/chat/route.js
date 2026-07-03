@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
+import sql from "../../../lib/db";
 import { isRateLimited } from "../../../lib/ratelimit";
+import { validateChatMessages } from "../../../lib/validateChatMessages";
 
 export async function POST(request) {
   if (isRateLimited(request, { limit: 5, windowMs: 60_000 })) {
@@ -8,10 +10,25 @@ export async function POST(request) {
   }
 
   try {
-    const { messages, context } = await request.json();
+    const { messages } = await request.json();
+
+    const validationError = validateChatMessages(messages);
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
+    }
 
     const groqApiKey = process.env.GROQ_API_KEY;
     if (!groqApiKey) throw new Error("Missing GROQ_API_KEY");
+
+    const articles = await sql`
+      select title, source
+      from articles
+      order by published_at desc
+      limit 50
+    `;
+    const context = (articles ?? [])
+      .map((a) => `- ${a.title} (${a.source})`)
+      .join("\n");
 
     const systemPrompt =
       "És um assistente de notícias português. Respondes sempre em português europeu. " +

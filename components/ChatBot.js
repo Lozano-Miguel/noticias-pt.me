@@ -65,20 +65,10 @@ export default function ChatBot() {
     );
 
     try {
-      const articlesRes = await fetch("/api/articles");
-      const articles = await articlesRes.json();
-      const context = articles
-        .slice(0, 50)
-        .map((a) => `- ${a.title} (${a.source})`)
-        .join("\n");
-
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: messagesForApi,
-          context,
-        }),
+        body: JSON.stringify({ messages: messagesForApi }),
       });
 
       const data = await res.json();
