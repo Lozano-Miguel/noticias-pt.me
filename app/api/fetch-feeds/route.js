@@ -63,8 +63,15 @@ export async function GET(request) {
     }
   });
 
-  await fetchAndSaveEco();
-  succeeded.push("ECO Sapo");
+  try {
+    await fetchAndSaveEco();
+    console.log("OK: ECO Sapo");
+    succeeded.push("ECO Sapo");
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.log("FAILED: ECO Sapo - " + reason);
+    failed.push("ECO Sapo - " + reason);
+  }
 
   try {
     await sql`select cleanup_old_articles()`;
