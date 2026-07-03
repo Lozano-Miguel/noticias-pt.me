@@ -62,6 +62,11 @@ Se estiveres a usar um serviço externo como o [cron-job.org](https://cron-job.o
 
 Rotas sem este cabeçalho retornam `401 Unauthorized`.
 
+Como segunda camada de defesa (o segredo é um valor estático que pode vazar), estas duas
+rotas devem também estar bloqueadas ao localhost no reverse proxy — só o crontab da própria
+VPS as pode chamar. Ver [`docs/nginx-cron-lockdown.md`](docs/nginx-cron-lockdown.md) para a
+configuração nginx e o porquê.
+
 ### Rate limiting
 
 As rotas de IA têm limite por IP para proteger a quota da API:
