@@ -5,8 +5,6 @@ import SOURCES from "../../../lib/sources.js";
 import fetchAndSave from "../../../lib/fetchFeed.js";
 import fetchAndSaveEco from "../../../lib/fetchEco.js";
 
-export const maxDuration = 300;
-
 export async function GET(request) {
   const auth = request.headers.get("authorization");
   if (auth !== `Bearer ${process.env.CRON_SECRET}`) {

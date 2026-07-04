@@ -41,6 +41,7 @@ server {
         proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 300s;
     }
 
     location /api/newsletter/send {
@@ -51,6 +52,7 @@ server {
         proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 120s;
     }
 
     # Resto da aplicação, sem restrição de IP.
@@ -73,6 +75,12 @@ Notas:
 - `X-Real-IP` aqui é definido pelo próprio nginx a partir do `$remote_addr` (a ligação TCP
   real), nunca copiado de um cabeçalho recebido do cliente — isto é o que a tarefa 1.3 do
   rate limiter depende para não confiar num `X-Forwarded-For` forjável.
+- `proxy_read_timeout` está aumentado nestas duas rotas porque o valor por omissão do nginx
+  (60s) corta a ligação antes de uma sincronização de feeds lenta terminar — a app já não
+  declara `maxDuration` (isso era um resquício da Vercel, que não corre um servidor Node de
+  longa duração; aqui quem impõe o limite é o próprio proxy). `/api/fetch-feeds` recebe 300s
+  de margem para o pior caso de todas as fontes lentas; `/api/newsletter/send` recebe 120s,
+  que chega para os lotes de email do Resend.
 
 ## Testar
 

@@ -6,8 +6,6 @@ import { escapeHtml } from "../../../../lib/escapeHtml";
 import { getOrCreateSummary } from "../../../../lib/summarize";
 import { sign } from "../../../../lib/unsubscribeToken";
 
-export const maxDuration = 60;
-
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 export function buildEmailHTML(summary, { dateLabel, unsubscribeEmail }) {
