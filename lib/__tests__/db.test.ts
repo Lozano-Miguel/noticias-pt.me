@@ -51,4 +51,35 @@ describe("db module", () => {
     // The module should have been imported without throwing the env var error
     expect(moduleImported).toBe(true);
   });
+
+  test("SIGTERM ends the pool with a timeout and exits", async () => {
+    process.env.DATABASE_URL =
+      "postgres://user:password@localhost:5432/testdb";
+
+    const onceSpy = vi.spyOn(process, "once");
+    const exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
+      return undefined as never;
+    });
+
+    const { default: sql } = await import("../db.ts");
+    const endSpy = vi.spyOn(sql, "end").mockResolvedValue(undefined as any);
+
+    const sigtermCall = onceSpy.mock.calls.find(
+      ([event]) => event === "SIGTERM",
+    );
+    expect(sigtermCall).toBeTruthy();
+
+    const handler = sigtermCall![1] as () => void;
+    handler();
+
+    // sql.end().finally(...) resolves on a microtask; flush it.
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(endSpy).toHaveBeenCalledWith({ timeout: 5 });
+    expect(exitSpy).toHaveBeenCalledWith(0);
+
+    onceSpy.mockRestore();
+    exitSpy.mockRestore();
+    endSpy.mockRestore();
+  });
 });
