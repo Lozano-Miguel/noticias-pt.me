@@ -14,7 +14,8 @@ export default async function Page() {
       order by published_at desc
       limit 60
     `;
-  } catch {
+  } catch (error) {
+    console.error("homepage articles query failed:", error);
     articles = [];
   }
 
