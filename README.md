@@ -84,6 +84,29 @@ As rotas de IA têm limite por IP para proteger a quota da API:
 
 Pedidos acima do limite retornam `429 Too Many Requests`.
 
+## Docker
+
+Multi-stage image (deps → build → slim runner) using Next's `output: "standalone"`,
+running as a non-root user, with a `HEALTHCHECK` against `/api/health`.
+
+`/sobre` is statically prerendered and queries Postgres for a live subscriber count, so
+the build itself needs a **reachable** database — a placeholder connection string isn't
+enough. Build with `--build-arg` pointing at a real (dev or prod) database, and
+`--network=host` if that database is on `localhost`:
+
+```bash
+docker build --network=host \
+  --build-arg DATABASE_URL="postgresql://user:pass@127.0.0.1:5432/db" \
+  --build-arg RESEND_API_KEY="re_..." \
+  -t noticias-pt .
+```
+
+Run it with the real runtime env vars via `--env-file`:
+
+```bash
+docker run -d --name noticias-pt --network=host --env-file .env.local -e PORT=3000 noticias-pt
+```
+
 ## Scripts
 | Comando        | Descrição        |
 |----------------|------------------|

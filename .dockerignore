@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env*
+!.env.example
+coverage
+IMPLEMENTATION_PLAN.md
+audit-report.txt
+CODE_EXPLANATION.md
+AGENTS.MD
+CLAUDE.MD
