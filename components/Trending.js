@@ -7,9 +7,14 @@ export default function Trending({ onSearch }) {
 
   useEffect(() => {
     async function load() {
-      const res = await fetch("/api/trending");
-      const data = await res.json();
-      setWords(Array.isArray(data.trending) ? data.trending : []);
+      try {
+        const res = await fetch("/api/trending");
+        const data = await res.json();
+        setWords(Array.isArray(data.trending) ? data.trending : []);
+      } catch (err) {
+        // On fetch or JSON parse error, leave words as [] (initial state)
+        // so the component renders nothing gracefully via the words.length === 0 check
+      }
     }
 
     load();

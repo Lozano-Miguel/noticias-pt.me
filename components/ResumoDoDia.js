@@ -19,6 +19,12 @@ export default function ResumoDoDia() {
           setSummary(data.summary);
           setPoints(data.summary?.points || []);
         }
+      } catch (err) {
+        // On fetch or JSON parse error, leave summary/points as initial state (null/[])
+        // so the component renders nothing gracefully instead of crashing
+        if (!cancelled) {
+          // Silently fail - the empty state is already the graceful render
+        }
       } finally {
         if (!cancelled) {
           setLoading(false);

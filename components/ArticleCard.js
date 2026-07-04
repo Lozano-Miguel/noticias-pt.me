@@ -41,8 +41,13 @@ export default function ArticleCard({ article }) {
         // user cancelled, do nothing
       }
     } else {
-      await navigator.clipboard.writeText(article.url);
-      alert("Link copiado!");
+      try {
+        await navigator.clipboard.writeText(article.url);
+        alert("Link copiado!");
+      } catch (err) {
+        // Clipboard API not available (non-HTTPS) or permission denied
+        // Silently fail, matching the "user cancelled" pattern
+      }
     }
   }
 
