@@ -81,7 +81,7 @@ export async function GET(request) {
     const subscribers = await sql`
       select email
       from newsletter_subscribers
-      where coalesce(active, true) = true
+      where active = true and confirmed_at is not null
     `;
 
     const list = Array.isArray(subscribers) ? subscribers : [];

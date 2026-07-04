@@ -183,7 +183,7 @@ export default function NewsletterSignup() {
 
         {status === "success" ? (
           <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-            Subscrito com sucesso!
+            Verifica o teu email para confirmares a subscrição.
           </p>
         ) : status === "error" ? (
           <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
