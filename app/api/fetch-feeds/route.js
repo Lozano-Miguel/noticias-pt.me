@@ -21,7 +21,7 @@ export async function GET(request) {
 
     await sql`
       delete from articles
-      where published_at < ${cleanupDate}
+      where coalesce(published_at, created_at) < ${cleanupDate}
     `;
 
     console.log('Cleanup done, cutoff:', cleanupDate)
@@ -73,11 +73,6 @@ export async function GET(request) {
     failed.push("ECO Sapo - " + reason);
   }
 
-  try {
-    await sql`select cleanup_old_articles()`;
-  } catch (error) {
-    console.log("FAILED: cleanup_old_articles - " + error.message);
-  }
   revalidatePath("/", "layout");
 
   return NextResponse.json({ succeeded, failed, timing });
