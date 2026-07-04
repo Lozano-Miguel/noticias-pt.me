@@ -4,35 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ArticleCard from "./ArticleCard.jsx";
 import ArticleSkeleton from "./ArticleSkeleton.jsx";
 import Trending from "./Trending.jsx";
+import { CATEGORIES as SOURCE_CATEGORIES, SOURCE_NAMES } from "../lib/sources.js";
 
-const CATEGORIES = [
-  "Todas",
-  "Última Hora",
-  "País",
-  "Mundo",
-  "Política",
-  "Economia",
-  "Desporto",
-  "Tecnologia",
-  "Cultura",
-  "Lifestyle",
-  "Opinião",
-  "Automóvel",
-];
+const CATEGORIES = ["Todas", ...SOURCE_CATEGORIES];
 
-const SOURCES = [
-  "Todas",
-  "ECO Sapo",
-  "Notícias ao Minuto",
-  "RTP Notícias",
-  "Renascença",
-  "SAPO",
-  "Correio da Manhã",
-  "Record",
-  "Jornal de Negócios",
-  "Observador",
-  "Público",
-];
+// ECO Sapo is ingested via its own API client (lib/fetchEco.js), not lib/sources.js.
+const SOURCES = ["Todas", "ECO Sapo", ...SOURCE_NAMES];
 
 // Exported so tests can exercise the real fetch/error-handling/abort logic
 // directly (with a mocked global.fetch) instead of hand-copying it into the
