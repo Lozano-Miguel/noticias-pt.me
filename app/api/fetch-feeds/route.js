@@ -22,18 +22,18 @@ export async function GET(request) {
       where coalesce(published_at, created_at) < ${cleanupDate}
     `;
 
-    console.log('Cleanup done, cutoff:', cleanupDate)
+    console.log("Cleanup done, cutoff:", cleanupDate);
   } catch (error) {
-    console.log("FAILED: delete old articles - " + error.message);
+    console.error("FAILED: delete old articles -", error.message);
   }
 
   const timingSlots = [];
+  const sourceStats = [];
   const results = await Promise.allSettled(
     SOURCES.map(async (source, index) => {
-      console.log("Fetching: " + source.name + " - " + source.url);
       const start = Date.now();
       try {
-        await fetchAndSave(source);
+        sourceStats[index] = await fetchAndSave(source);
       } finally {
         timingSlots[index] = {
           source: source.name,
@@ -48,26 +48,34 @@ export async function GET(request) {
 
   results.forEach((result, index) => {
     const source = SOURCES[index];
+    const seconds = timingSlots[index]?.seconds.toFixed(1);
     if (result.status === "fulfilled") {
-      console.log("OK: " + source.name);
+      const stats = sourceStats[index] ?? { saved: 0, failed: 0 };
+      console.log(
+        `${source.name}: saved=${stats.saved} failed=${stats.failed} seconds=${seconds}`,
+      );
       succeeded.push(source.name);
     } else {
       const reason =
         result.reason instanceof Error
           ? result.reason.message
           : String(result.reason);
-      console.log("FAILED: " + source.name + " - " + reason);
+      console.error(`${source.name}: FAILED - ${reason} seconds=${seconds}`);
       failed.push(source.name + " - " + reason);
     }
   });
 
   try {
-    await fetchAndSaveEco();
-    console.log("OK: ECO Sapo");
+    const start = Date.now();
+    const stats = await fetchAndSaveEco();
+    const seconds = ((Date.now() - start) / 1000).toFixed(1);
+    console.log(
+      `ECO Sapo: saved=${stats?.saved ?? 0} failed=${stats?.failed ?? 0} seconds=${seconds}`,
+    );
     succeeded.push("ECO Sapo");
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    console.log("FAILED: ECO Sapo - " + reason);
+    console.error(`ECO Sapo: FAILED - ${reason}`);
     failed.push("ECO Sapo - " + reason);
   }
 
