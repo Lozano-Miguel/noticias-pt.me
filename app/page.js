@@ -1,7 +1,7 @@
 import sql from "../lib/db";
 import ArticleFeed from "../components/ArticleFeed.js";
 import ChatBot from "../components/ChatBot.js";
-import ResumoDoDia from "../components/ResumoDoDia.js";
+import ResumoDoDia from "../components/ResumoDoDia.jsx";
 import NewsletterSignup from "../components/NewsletterSignup.js";
 import SiteHeader from "../components/SiteHeader.js";
 

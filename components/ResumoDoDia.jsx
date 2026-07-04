@@ -2,6 +2,29 @@
 
 import { useEffect, useState } from "react";
 
+// Exported so tests can exercise the real fetch/error-handling logic directly
+// (with a mocked global.fetch) instead of hand-copying it into the test file.
+export async function loadResumo({ setSummary, setPoints, setLoading, isCancelled = () => false }) {
+  try {
+    const res = await fetch("/api/summarize");
+    const data = await res.json();
+    if (!isCancelled()) {
+      setSummary(data.summary);
+      setPoints(data.summary?.points || []);
+    }
+  } catch (err) {
+    // On fetch or JSON parse error, leave summary/points as initial state (null/[])
+    // so the component renders nothing gracefully instead of crashing
+    if (!isCancelled()) {
+      // Silently fail - the empty state is already the graceful render
+    }
+  } finally {
+    if (!isCancelled()) {
+      setLoading(false);
+    }
+  }
+}
+
 export default function ResumoDoDia() {
   const [summary, setSummary] = useState(null);
   const [points, setPoints] = useState([]);
@@ -11,28 +34,12 @@ export default function ResumoDoDia() {
   useEffect(() => {
     let cancelled = false;
 
-    async function load() {
-      try {
-        const res = await fetch("/api/summarize");
-        const data = await res.json();
-        if (!cancelled) {
-          setSummary(data.summary);
-          setPoints(data.summary?.points || []);
-        }
-      } catch (err) {
-        // On fetch or JSON parse error, leave summary/points as initial state (null/[])
-        // so the component renders nothing gracefully instead of crashing
-        if (!cancelled) {
-          // Silently fail - the empty state is already the graceful render
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    load();
+    loadResumo({
+      setSummary,
+      setPoints,
+      setLoading,
+      isCancelled: () => cancelled,
+    });
 
     return () => {
       cancelled = true;

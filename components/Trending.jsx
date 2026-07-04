@@ -2,22 +2,24 @@
 
 import { useEffect, useState } from "react";
 
+// Exported so tests can exercise the real fetch/error-handling logic directly
+// (with a mocked global.fetch) instead of hand-copying it into the test file.
+export async function loadTrending({ setWords }) {
+  try {
+    const res = await fetch("/api/trending");
+    const data = await res.json();
+    setWords(Array.isArray(data.trending) ? data.trending : []);
+  } catch (err) {
+    // On fetch or JSON parse error, leave words as [] (initial state)
+    // so the component renders nothing gracefully via the words.length === 0 check
+  }
+}
+
 export default function Trending({ onSearch }) {
   const [words, setWords] = useState([]);
 
   useEffect(() => {
-    async function load() {
-      try {
-        const res = await fetch("/api/trending");
-        const data = await res.json();
-        setWords(Array.isArray(data.trending) ? data.trending : []);
-      } catch (err) {
-        // On fetch or JSON parse error, leave words as [] (initial state)
-        // so the component renders nothing gracefully via the words.length === 0 check
-      }
-    }
-
-    load();
+    loadTrending({ setWords });
   }, []);
 
   if (words.length === 0) {

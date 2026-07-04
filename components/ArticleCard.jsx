@@ -1,3 +1,26 @@
+// Exported so tests can exercise the real clipboard/share error-handling logic
+// directly (with a mocked navigator) instead of hand-copying it into the test file.
+export async function shareArticle(article) {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: article.title,
+        url: article.url,
+      });
+    } catch (err) {
+      // user cancelled, do nothing
+    }
+  } else {
+    try {
+      await navigator.clipboard.writeText(article.url);
+      alert("Link copiado!");
+    } catch (err) {
+      // Clipboard API not available (non-HTTPS) or permission denied
+      // Silently fail, matching the "user cancelled" pattern
+    }
+  }
+}
+
 export default function ArticleCard({ article }) {
   const formatDate = (dateString) => {
     if (!dateString) return ''
@@ -30,25 +53,8 @@ export default function ArticleCard({ article }) {
 
   const publishedLabel = formatDate(article?.published_at);
 
-  async function handleShare() {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: article.title,
-          url: article.url,
-        });
-      } catch (err) {
-        // user cancelled, do nothing
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(article.url);
-        alert("Link copiado!");
-      } catch (err) {
-        // Clipboard API not available (non-HTTPS) or permission denied
-        // Silently fail, matching the "user cancelled" pattern
-      }
-    }
+  function handleShare() {
+    return shareArticle(article);
   }
 
   return (

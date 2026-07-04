@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import ArticleCard from "./ArticleCard.js";
+import ArticleCard from "./ArticleCard.jsx";
 import ArticleSkeleton from "./ArticleSkeleton.js";
-import Trending from "./Trending.js";
+import Trending from "./Trending.jsx";
 
 const CATEGORIES = [
   "Todas",

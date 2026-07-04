@@ -1,112 +1,81 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
+import { loadResumo } from "../ResumoDoDia";
 
-// Test helper to verify fetch rejection is handled gracefully
-describe("ResumoDoDia error handling", () => {
+describe("ResumoDoDia loadResumo error handling", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   test("handles fetch rejection without throwing", async () => {
-    const setState = vi.fn();
+    const setSummary = vi.fn();
+    const setPoints = vi.fn();
     const setLoading = vi.fn();
 
-    // Mock fetch to reject
     global.fetch = vi.fn().mockRejectedValueOnce(new Error("Network error"));
 
-    // Simulate the load function behavior
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await fetch("/api/summarize");
-        const data = await res.json();
-        if (!cancelled) {
-          setState(data.summary);
-        }
-      } catch (err) {
-        // Error is caught - no unhandled rejection
-        if (!cancelled) {
-          // Silently fail, state stays as initial value
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
+    await expect(
+      loadResumo({ setSummary, setPoints, setLoading })
+    ).resolves.toBeUndefined();
 
-    // Should not throw
-    await expect(load()).resolves.toBeUndefined();
-
-    // verify finally block ran
+    // On error, summary/points setters must not be called -> state stays at
+    // its initial empty value (null/[]), rendering gracefully.
+    expect(setSummary).not.toHaveBeenCalled();
+    expect(setPoints).not.toHaveBeenCalled();
+    // finally block still runs
     expect(setLoading).toHaveBeenCalledWith(false);
   });
 
   test("handles json() rejection without throwing", async () => {
+    const setSummary = vi.fn();
+    const setPoints = vi.fn();
     const setLoading = vi.fn();
 
-    // Mock fetch to return an invalid JSON
     global.fetch = vi.fn().mockResolvedValueOnce({
       json: vi.fn().mockRejectedValueOnce(new SyntaxError("Invalid JSON")),
     });
 
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await fetch("/api/summarize");
-        const data = await res.json();
-        if (!cancelled) {
-          // Set state
-        }
-      } catch (err) {
-        // Error is caught
-        if (!cancelled) {
-          // Silently fail
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
+    await expect(
+      loadResumo({ setSummary, setPoints, setLoading })
+    ).resolves.toBeUndefined();
 
-    // Should not throw
-    await expect(load()).resolves.toBeUndefined();
-
-    // verify finally block ran
+    expect(setSummary).not.toHaveBeenCalled();
+    expect(setPoints).not.toHaveBeenCalled();
     expect(setLoading).toHaveBeenCalledWith(false);
   });
 
-  test("respects cancelled flag and doesn't set state on unmount", async () => {
-    const setState = vi.fn();
+  test("respects isCancelled and doesn't set state after unmount", async () => {
+    const setSummary = vi.fn();
+    const setPoints = vi.fn();
     const setLoading = vi.fn();
 
     global.fetch = vi.fn().mockRejectedValueOnce(new Error("Network error"));
 
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await fetch("/api/summarize");
-        const data = await res.json();
-        if (!cancelled) {
-          setState(data.summary);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          // Silently fail
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
+    await loadResumo({
+      setSummary,
+      setPoints,
+      setLoading,
+      isCancelled: () => true,
+    });
 
-    // Cancel before catching the error
-    cancelled = true;
-    await load();
-
-    // State setters should not be called when cancelled
-    expect(setState).not.toHaveBeenCalled();
+    expect(setSummary).not.toHaveBeenCalled();
+    expect(setPoints).not.toHaveBeenCalled();
     expect(setLoading).not.toHaveBeenCalled();
+  });
+
+  test("sets summary and points on success", async () => {
+    const setSummary = vi.fn();
+    const setPoints = vi.fn();
+    const setLoading = vi.fn();
+    const mockSummary = { content: "hello", points: [{ text: "a" }] };
+
+    global.fetch = vi.fn().mockResolvedValueOnce({
+      json: vi.fn().mockResolvedValueOnce({ summary: mockSummary }),
+    });
+
+    await loadResumo({ setSummary, setPoints, setLoading });
+
+    expect(setSummary).toHaveBeenCalledWith(mockSummary);
+    expect(setPoints).toHaveBeenCalledWith(mockSummary.points);
+    expect(setLoading).toHaveBeenCalledWith(false);
   });
 });

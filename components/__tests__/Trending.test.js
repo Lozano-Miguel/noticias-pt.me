@@ -1,7 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
+import { loadTrending } from "../Trending";
 
-// Test helper to verify fetch rejection is handled gracefully
-describe("Trending error handling", () => {
+describe("Trending loadTrending error handling", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -9,74 +9,35 @@ describe("Trending error handling", () => {
   test("handles fetch rejection without throwing", async () => {
     const setWords = vi.fn();
 
-    // Mock fetch to reject
     global.fetch = vi.fn().mockRejectedValueOnce(new Error("Network error"));
 
-    // Simulate the load function behavior
-    const load = async () => {
-      try {
-        const res = await fetch("/api/trending");
-        const data = await res.json();
-        setWords(Array.isArray(data.trending) ? data.trending : []);
-      } catch (err) {
-        // Error is caught - no unhandled rejection
-        // words stays as [] (initial state)
-      }
-    };
+    await expect(loadTrending({ setWords })).resolves.toBeUndefined();
 
-    // Should not throw
-    await expect(load()).resolves.toBeUndefined();
-
-    // setWords should not be called when fetch fails
+    // setWords should not be called when fetch fails -> words stays as []
     expect(setWords).not.toHaveBeenCalled();
   });
 
   test("handles json() rejection without throwing", async () => {
     const setWords = vi.fn();
 
-    // Mock fetch to return response but json() fails
     global.fetch = vi.fn().mockResolvedValueOnce({
       json: vi.fn().mockRejectedValueOnce(new SyntaxError("Invalid JSON")),
     });
 
-    const load = async () => {
-      try {
-        const res = await fetch("/api/trending");
-        const data = await res.json();
-        setWords(Array.isArray(data.trending) ? data.trending : []);
-      } catch (err) {
-        // Error is caught
-      }
-    };
+    await expect(loadTrending({ setWords })).resolves.toBeUndefined();
 
-    // Should not throw
-    await expect(load()).resolves.toBeUndefined();
-
-    // setWords should not be called when json() fails
     expect(setWords).not.toHaveBeenCalled();
   });
 
   test("sets words to empty array when data is invalid", async () => {
     const setWords = vi.fn();
 
-    // Mock fetch to return response with invalid data structure
     global.fetch = vi.fn().mockResolvedValueOnce({
       json: vi.fn().mockResolvedValueOnce({ trending: null }),
     });
 
-    const load = async () => {
-      try {
-        const res = await fetch("/api/trending");
-        const data = await res.json();
-        setWords(Array.isArray(data.trending) ? data.trending : []);
-      } catch (err) {
-        // Error is caught
-      }
-    };
+    await loadTrending({ setWords });
 
-    await load();
-
-    // Should set words to empty array when trending is not an array
     expect(setWords).toHaveBeenCalledWith([]);
   });
 
@@ -88,17 +49,7 @@ describe("Trending error handling", () => {
       json: vi.fn().mockResolvedValueOnce({ trending: mockTrending }),
     });
 
-    const load = async () => {
-      try {
-        const res = await fetch("/api/trending");
-        const data = await res.json();
-        setWords(Array.isArray(data.trending) ? data.trending : []);
-      } catch (err) {
-        // Error is caught
-      }
-    };
-
-    await load();
+    await loadTrending({ setWords });
 
     expect(setWords).toHaveBeenCalledWith(mockTrending);
   });
