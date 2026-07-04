@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ArticleCard from "./ArticleCard.jsx";
-import ArticleSkeleton from "./ArticleSkeleton.js";
+import ArticleSkeleton from "./ArticleSkeleton.jsx";
 import Trending from "./Trending.jsx";
 
 const CATEGORIES = [
@@ -34,6 +34,94 @@ const SOURCES = [
   "Público",
 ];
 
+// Exported so tests can exercise the real fetch/error-handling/abort logic
+// directly (with a mocked global.fetch) instead of hand-copying it into the
+// test file. `signal` comes from an AbortController owned by the calling
+// effect, which aborts it on cleanup so a slow, superseded request can't
+// clobber the state set by a newer one.
+export async function fetchArticles({
+  activeCategories,
+  activeSources,
+  searchQuery,
+  setArticlesState,
+  setLoading,
+  signal,
+}) {
+  setLoading(true);
+
+  try {
+    const params = new URLSearchParams();
+    if (activeCategories.length === 1) {
+      params.set("category", activeCategories[0]);
+    } else if (activeCategories.length > 1) {
+      params.set("categories", activeCategories.join(","));
+    }
+    if (activeSources.length === 1) {
+      params.set("source", activeSources[0]);
+    } else if (activeSources.length > 1) {
+      params.set("sources", activeSources.join(","));
+    }
+    if (searchQuery !== "") {
+      params.set("search", searchQuery);
+    }
+    const qs = params.toString();
+    const url = qs ? `/api/articles?${qs}` : "/api/articles";
+
+    const res = await fetch(url, { signal });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch articles: ${res.status}`);
+    }
+    const data = await res.json();
+    setArticlesState(data);
+  } catch (error) {
+    if (error.name === "AbortError") {
+      // A newer request superseded this one; it will set state itself.
+      return;
+    }
+    console.error("fetchArticles error:", error);
+    setArticlesState([]);
+  } finally {
+    if (!signal?.aborted) {
+      setLoading(false);
+    }
+  }
+}
+
+// Exported so tests can exercise the real effect logic directly instead of
+// hand-copying it into the test file. `isFirstRunRef` is the ref the calling
+// effect owns (starts `true`, flips to `false` after the first run) so the
+// SSR-provided `articles` prop is shown as-is on mount, with zero network
+// calls, until a filter actually changes. Returns the cleanup function React
+// should run before the next effect invocation (or on unmount).
+export function runArticleFetchEffect({
+  isFirstRunRef,
+  activeCategories,
+  activeSources,
+  searchQuery,
+  setArticlesState,
+  setLoading,
+  setPage,
+}) {
+  if (isFirstRunRef.current) {
+    isFirstRunRef.current = false;
+    return () => {};
+  }
+
+  setPage(1);
+
+  const controller = new AbortController();
+  fetchArticles({
+    activeCategories,
+    activeSources,
+    searchQuery,
+    setArticlesState,
+    setLoading,
+    signal: controller.signal,
+  });
+
+  return () => controller.abort();
+}
+
 export default function ArticleFeed({ articles }) {
   const [articlesState, setArticlesState] = useState(articles);
   const [activeCategories, setActiveCategories] = useState([]);
@@ -44,47 +132,20 @@ export default function ArticleFeed({ articles }) {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const loaderRef = useRef(null);
+  const isFirstRun = useRef(true);
 
   const ARTICLES_PER_PAGE = 20;
 
-  async function fetchArticles() {
-    setLoading(true);
-
-    try {
-      const params = new URLSearchParams();
-      if (activeCategories.length === 1) {
-        params.set("category", activeCategories[0]);
-      } else if (activeCategories.length > 1) {
-        params.set("categories", activeCategories.join(","));
-      }
-      if (activeSources.length === 1) {
-        params.set("source", activeSources[0]);
-      } else if (activeSources.length > 1) {
-        params.set("sources", activeSources.join(","));
-      }
-      if (searchQuery !== "") {
-        params.set("search", searchQuery);
-      }
-      const qs = params.toString();
-      const url = qs ? `/api/articles?${qs}` : "/api/articles";
-
-      const res = await fetch(url);
-      if (!res.ok) {
-        throw new Error(`Failed to fetch articles: ${res.status}`);
-      }
-      const data = await res.json();
-      setArticlesState(data);
-    } catch (error) {
-      console.error("fetchArticles error:", error);
-      setArticlesState([]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    setPage(1);
-    fetchArticles();
+    return runArticleFetchEffect({
+      isFirstRunRef: isFirstRun,
+      activeCategories,
+      activeSources,
+      searchQuery,
+      setArticlesState,
+      setLoading,
+      setPage,
+    });
   }, [activeCategories, activeSources, searchQuery]);
 
   const filteredArticles = useMemo(

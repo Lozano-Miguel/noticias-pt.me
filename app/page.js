@@ -1,5 +1,5 @@
 import sql from "../lib/db";
-import ArticleFeed from "../components/ArticleFeed.js";
+import ArticleFeed from "../components/ArticleFeed.jsx";
 import ChatBot from "../components/ChatBot.js";
 import ResumoDoDia from "../components/ResumoDoDia.jsx";
 import NewsletterSignup from "../components/NewsletterSignup.js";
