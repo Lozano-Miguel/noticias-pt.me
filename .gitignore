@@ -13,6 +13,9 @@ CLAUDE.MD
 !.yarn/versions
 IMPLEMENTATION_PLAN.md
 audit-report.txt
+
+# claude code (local settings + worktrees)
+.claude/
 # testing
 /coverage
 

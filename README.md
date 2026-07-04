@@ -8,11 +8,22 @@ Next.js (App Router), React, Tailwind CSS, PostgreSQL (`postgres` driver), Groq 
 - Node.js (versão compatível com Next 16)
 - Base de dados PostgreSQL
 
+> **Instalação do zero numa máquina nova?** Segue o guia passo-a-passo em
+> [`SETUP.md`](SETUP.md) — inclui a criação da base de dados a partir de
+> [`schema.sql`](schema.sql), a migração para bases de dados antigas e o checklist de
+> deploy em produção.
+
 ## Arranque local
 ```bash
 git clone https://github.com/Lozano-Miguel/noticias-pt.me.git
 cd noticias-pt.me
 npm install
+```
+
+Criar a base de dados a partir do esquema versionado:
+```bash
+createdb db_noticias
+psql db_noticias -f schema.sql
 ```
 
 Criar `.env.local` na raiz:
