@@ -61,7 +61,7 @@ export default async function SobrePage() {
           name: "O que é o Notícias PT?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Um agregador gratuito que centraliza artigos de mais de 30 fontes de informação portuguesas.",
+            text: "Um agregador gratuito que centraliza artigos de 10 fontes de informação portuguesas.",
           },
         },
         {
@@ -145,7 +145,7 @@ export default async function SobrePage() {
               Funcionalidades
             </h2>
             <ul className="list-disc space-y-2 pl-5 text-base leading-relaxed text-zinc-900 marker:text-zinc-400 dark:text-zinc-100 dark:marker:text-zinc-600">
-              <li>Mais de 30 fontes de informação portuguesas agregadas automaticamente</li>
+              <li>10 fontes de informação portuguesas agregadas automaticamente</li>
               <li>Filtros por categoria e publicação</li>
               <li>Resumo do Dia gerado por Inteligência Artificial</li>
               <li>Chat interativo sobre as notícias do dia</li>
@@ -198,7 +198,7 @@ export default async function SobrePage() {
                     O que é o Notícias PT?
                   </dt>
                   <dd className="mt-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                    Um agregador gratuito que centraliza artigos de mais de 30
+                    Um agregador gratuito que centraliza artigos de 10
                     fontes de informação portuguesas.
                   </dd>
                 </div>

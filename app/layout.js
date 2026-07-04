@@ -41,7 +41,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="en"
+      lang="pt-PT"
       suppressHydrationWarning={true}
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
