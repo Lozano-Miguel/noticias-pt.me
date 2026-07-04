@@ -106,7 +106,6 @@ export default function NewsletterSignup() {
           setIsVisible(false);
         }, 3000);
 
-        setStatus("success");
         return;
       }
 
