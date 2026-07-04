@@ -3,6 +3,7 @@ import { Resend } from 'resend'
 
 import sql from "../../../../lib/db";
 import { escapeHtml } from "../../../../lib/escapeHtml";
+import { getOrCreateSummary } from "../../../../lib/summarize";
 import { sign } from "../../../../lib/unsubscribeToken";
 
 export const maxDuration = 60;
@@ -58,47 +59,6 @@ export function buildEmailHTML(summary, { dateLabel, unsubscribeEmail }) {
 </html>`;
 }
 
-async function getTodaySummary(request) {
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const startIso = startOfToday.toISOString();
-
-  const existingSummaries = await sql`
-    select *
-    from summaries
-    where created_at >= ${startIso}
-    order by created_at desc
-    limit 1
-  `;
-
-  if (existingSummaries?.length) {
-    const existingSummary = existingSummaries[0];
-    let points = [];
-
-    if (existingSummary?.points) {
-      if (typeof existingSummary.points === "string") {
-        try {
-          points = JSON.parse(existingSummary.points);
-        } catch {
-          points = [];
-        }
-      } else if (Array.isArray(existingSummary.points)) {
-        points = existingSummary.points;
-      }
-    }
-
-    return { ...existingSummary, points };
-  }
-
-  const origin = new URL(request.url).origin;
-  const res = await fetch(`${origin}/api/summarize`, { method: "GET" });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data?.summary) {
-    throw new Error(data?.error ?? "Failed to generate summary");
-  }
-  return data.summary;
-}
-
 export async function GET(request) {
   const auth = request.headers.get("authorization");
   if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -111,7 +71,7 @@ export async function GET(request) {
       return NextResponse.json({ error: "missing_resend_api_key" }, { status: 500 });
     }
 
-    const summary = await getTodaySummary(request);
+    const summary = await getOrCreateSummary();
     const dateLabel = new Date().toLocaleDateString("pt-PT", {
       weekday: "long",
       day: "numeric",
