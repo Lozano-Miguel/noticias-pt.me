@@ -91,6 +91,7 @@ export async function GET() {
       select title
       from articles
       where published_at >= ${since}
+      order by published_at desc
       limit 200
     `;
 

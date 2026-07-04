@@ -57,7 +57,8 @@ export async function POST(request) {
     if (!groqRes.ok)
       throw new Error(result?.error?.message ?? "Groq request failed");
 
-    const text = result.choices[0].message.content;
+    const text = result?.choices?.[0]?.message?.content;
+    if (!text) throw new Error("Groq returned an empty response");
 
     return NextResponse.json({ reply: text });
   } catch (error) {
