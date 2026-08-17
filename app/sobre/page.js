@@ -1,6 +1,8 @@
 import SiteHeader from "../../components/SiteHeader";
 import sql from "../../lib/db";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Sobre — Notícias PT",
   description:
