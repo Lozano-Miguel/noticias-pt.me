@@ -46,7 +46,6 @@ const sectionTitle = "font-serif text-lg italic text-zinc-500 dark:text-zinc-400
 export default async function ArquivoPage() {
   const { editions, week, failed } = await loadArquivoIndex();
   const months = groupByMonth(editions);
-  const first = editions.length ? editionDateLabels(editions.at(-1).date) : null;
 
   return (
     <div className="min-h-dvh">
@@ -58,22 +57,16 @@ export default async function ArquivoPage() {
             Arquivo
           </h1>
 
-          {failed || !first ? (
+          {failed || !editions.length ? (
             <p className="mt-3 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
               O arquivo não está disponível de momento. Tenta novamente daqui a pouco.
             </p>
-          ) : (
-            <p className="mt-3 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Todos os Resumos do Dia, um por manhã, desde {first.day} de {first.monthLong} de {first.year}.{" "}
-              <span className="text-zinc-900 dark:text-zinc-100">{formatCount(editions.length)} edições.</span>
-            </p>
-          )}
+          ) : null}
 
           {week ? (
-            <div className="mt-7 border-t border-zinc-200 pt-5 dark:border-zinc-800">
-              <h2 className={sectionTitle}>Esta semana</h2>
-              <p className="mt-2 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                Entraram{" "}
+            <div className="mt-4">
+              <p className="text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+                Esta semana entraram{" "}
                 <span className="font-medium text-zinc-900 dark:text-zinc-100">
                   {formatCount(week.articleCount)} notícias
                 </span>
@@ -123,10 +116,9 @@ export default async function ArquivoPage() {
                           <p className="line-clamp-2 font-serif text-[17px] leading-snug text-zinc-900 group-hover:underline dark:text-zinc-100">
                             {edition.headline}
                           </p>
-                          <p className="mt-1.5 text-xs text-zinc-400">
-                            N.º {edition.number}
-                            {edition.articleCount !== null ? ` · ${formatCount(edition.articleCount)} notícias` : ""}
-                          </p>
+                          {edition.articleCount !== null ? (
+                            <p className="mt-1.5 text-xs text-zinc-400">{formatCount(edition.articleCount)} notícias</p>
+                          ) : null}
                         </div>
                       </Link>
                     </li>

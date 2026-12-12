@@ -56,50 +56,24 @@ export default async function EditionPage({ params }) {
   if (!edition) notFound();
 
   const labels = editionDateLabels(edition.date);
-  const prev = edition.prevDate ? editionDateLabels(edition.prevDate) : null;
-  const next = edition.nextDate ? editionDateLabels(edition.nextDate) : null;
   const hasNumbers = edition.articleCount !== null;
   const topName = edition.names[0];
-  const statsStart =
-    !hasNumbers && edition.firstStatsDate && edition.date < edition.firstStatsDate
-      ? editionDateLabels(edition.firstStatsDate)
-      : null;
-  const backLinks = [
-    edition.weekBackDate ? { label: "uma semana", date: edition.weekBackDate } : null,
-    edition.monthBackDate ? { label: "um mês", date: edition.monthBackDate } : null,
-  ].filter(Boolean);
 
   return (
     <div className="min-h-dvh">
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-prose pb-6">
-        <nav
-          aria-label="Edição anterior e seguinte"
-          className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-200 px-1 text-sm dark:border-zinc-800"
-        >
-          {prev ? (
-            <Link
-              href={`/arquivo/${edition.prevDate}`}
-              className="flex h-11 items-center justify-self-start px-3 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            >
-              ← {prev.short}
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="font-serif text-sm italic text-zinc-400">Edição n.º {edition.number}</span>
-          {next ? (
-            <Link
-              href={`/arquivo/${edition.nextDate}`}
-              className="flex h-11 items-center justify-self-end px-3 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            >
-              {next.short} →
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
+        {/* One way out, back to the list: a reader arriving from Reddit or Google
+            has no history to go "back" to, so this links to /arquivo. */}
+        <div className="border-b border-zinc-200 px-1 dark:border-zinc-800">
+          <Link
+            href="/arquivo"
+            className="inline-flex h-11 items-center px-3 text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            ← Voltar
+          </Link>
+        </div>
 
         <article className="px-4 pt-7">
           <h1 className="font-serif text-[2.25rem] font-semibold leading-[1.1] tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -158,9 +132,6 @@ export default async function EditionPage({ params }) {
               {edition.content}
             </p>
           ) : null}
-          <p className="mt-3 text-sm text-zinc-400">
-            Resumo escrito por IA a partir dos títulos do dia. Foi o email das 8h.
-          </p>
 
           <section className="mt-8 border-t border-zinc-200 pt-6 dark:border-zinc-800">
             <h2 className="font-serif text-xl leading-snug text-zinc-900 dark:text-zinc-100">
@@ -195,52 +166,6 @@ export default async function EditionPage({ params }) {
               <p className="mt-3 text-sm text-zinc-400">Em quantos títulos cada nome apareceu.</p>
             </section>
           ) : null}
-
-          {statsStart ? (
-            <p className="mt-8 text-sm leading-relaxed text-zinc-400">
-              Os números de cada dia existem a partir de {statsStart.day} de {statsStart.monthLong}.
-            </p>
-          ) : null}
-
-          <nav aria-label="Mais edições" className="mt-10 border-t border-zinc-200 text-base dark:border-zinc-800">
-            {prev ? (
-              <Link
-                href={`/arquivo/${edition.prevDate}`}
-                className="flex min-h-[56px] items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800"
-              >
-                <span className="text-zinc-400">←</span>
-                <span className="text-right text-zinc-800 dark:text-zinc-200">{prev.title}</span>
-              </Link>
-            ) : null}
-            {next ? (
-              <Link
-                href={`/arquivo/${edition.nextDate}`}
-                className="flex min-h-[56px] items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800"
-              >
-                <span className="text-zinc-800 dark:text-zinc-200">{next.title}</span>
-                <span className="text-zinc-400">→</span>
-              </Link>
-            ) : null}
-            <p className="py-4 text-sm text-zinc-500 dark:text-zinc-400">
-              {backLinks.length ? (
-                <>
-                  Recuar{" "}
-                  {backLinks.map((back, i) => (
-                    <span key={back.date}>
-                      {i ? ", " : ""}
-                      <Link href={`/arquivo/${back.date}`} className={`-my-3 inline-block py-3 ${inlineLink}`}>
-                        {back.label}
-                      </Link>
-                    </span>
-                  ))}
-                  {" · "}
-                </>
-              ) : null}
-              <Link href="/arquivo" className={`-my-3 inline-block py-3 ${inlineLink}`}>
-                Todas as edições
-              </Link>
-            </p>
-          </nav>
         </article>
       </main>
 
