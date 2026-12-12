@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import NamesList from "../../../components/NamesList.jsx";
 import SiteHeader from "../../../components/SiteHeader";
 import SubscribeForm from "../../../components/SubscribeForm.jsx";
 import { loadEdition } from "../../../lib/arquivoData.js";
@@ -157,15 +156,6 @@ export default async function EditionPage({ params }) {
             </section>
           ) : null}
 
-          {edition.names.length ? (
-            <section className="mt-8 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-              <h2 className={sectionTitle}>Os nomes do dia</h2>
-              <div className="mt-3">
-                <NamesList names={edition.names} />
-              </div>
-              <p className="mt-3 text-sm text-zinc-400">Em quantos títulos cada nome apareceu.</p>
-            </section>
-          ) : null}
         </article>
       </main>
 
