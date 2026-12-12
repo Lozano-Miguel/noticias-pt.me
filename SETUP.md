@@ -73,6 +73,9 @@ na primeira execução.
 >   created_at   timestamptz,
 >   archived_at  timestamptz not null default now()
 > );
+> -- o fetch-feeds pergunta a cada 15 minutos quando começou o arquivo;
+> -- sem este índice leria a tabela inteira de cada vez
+> create index if not exists headline_archive_archived_at_idx on headline_archive (archived_at);
 > ```
 >
 > Sem estas tabelas, o `/arquivo` fica vazio e a limpeza de `articles` falha (e fica

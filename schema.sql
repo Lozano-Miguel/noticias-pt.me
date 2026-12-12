@@ -154,6 +154,13 @@ ALTER TABLE ONLY public.headline_archive
 
 
 --
+-- Name: headline_archive_archived_at_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX headline_archive_archived_at_idx ON public.headline_archive USING btree (archived_at);
+
+
+--
 -- Name: editions editions_summary_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
