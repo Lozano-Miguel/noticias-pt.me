@@ -65,7 +65,7 @@ export default async function NewsletterPage() {
         {previewHtml ? (
           <section className="mt-12">
             <h2 className="mb-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Assim é o email de hoje
+              Assim é o email
             </h2>
             <EmailPreviewFrame html={previewHtml} from={from} subject={subject} />
           </section>
