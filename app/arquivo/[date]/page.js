@@ -164,7 +164,8 @@ export default async function EditionPage({ params }) {
 
           <section className="mt-8 border-t border-zinc-200 pt-6 dark:border-zinc-800">
             <h2 className="font-serif text-xl leading-snug text-zinc-900 dark:text-zinc-100">
-              Recebe a próxima edição amanhã, às 8h.
+              {/* non-breaking space: never leave "8h." alone on the last line */}
+              Recebe a próxima edição amanhã, às{" "}8h.
             </h2>
             <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Grátis. Cinco pontos, um minuto de leitura.</p>
             <div className="mt-4">
