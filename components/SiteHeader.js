@@ -15,9 +15,13 @@ export default function SiteHeader() {
           Notícias PT
         </Link>
 
-        <div className="flex items-center gap-4">
+        {/* gap-3, not gap-4: with Arquivo added it must still fit on a 360px phone */}
+        <div className="flex items-center gap-3">
           <Link href="/sobre" className={navLinkClass}>
             Sobre
+          </Link>
+          <Link href="/arquivo" className={navLinkClass}>
+            Arquivo
           </Link>
           <Link href="/newsletter" className={navLinkClass}>
             Newsletter
