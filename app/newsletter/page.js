@@ -57,16 +57,10 @@ export default async function NewsletterPage() {
 
         <div className="mt-6">
           <SubscribeForm />
-          <p className="mt-2 text-xs text-zinc-400 dark:text-zinc-500">
-            Grátis. Um email por dia. Cancelas quando quiseres.
-          </p>
         </div>
 
         {previewHtml ? (
-          <section className="mt-12">
-            <h2 className="mb-4 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Assim é o email
-            </h2>
+          <section className="mt-12" aria-label="Exemplo do email">
             <EmailPreviewFrame html={previewHtml} from={from} subject={subject} />
           </section>
         ) : null}

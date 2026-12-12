@@ -3,7 +3,6 @@ import ArticleFeed from "../components/ArticleFeed.jsx";
 import ChatBot from "../components/ChatBot.js";
 import ResumoDoDia from "../components/ResumoDoDia.jsx";
 import NewsletterSignup from "../components/NewsletterSignup.js";
-import NewsletterBox from "../components/NewsletterBox.jsx";
 import SiteHeader from "../components/SiteHeader.js";
 
 export default async function Page() {
@@ -25,8 +24,6 @@ export default async function Page() {
       <SiteHeader />
 
       <ResumoDoDia />
-
-      <NewsletterBox />
 
       <ArticleFeed articles={articles} />
 
