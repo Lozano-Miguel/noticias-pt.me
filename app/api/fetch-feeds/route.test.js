@@ -112,6 +112,46 @@ describe("GET /api/fetch-feeds", () => {
     fetchAndSave.mockResolvedValue({ saved: 1, failed: 0 });
   });
 
+  test("when only a few sources answer (flaky network), numbers still wait", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchAndSave = (await import("../../../lib/fetchFeed.js")).default;
+    fetchAndSave.mockImplementation(async (source) => {
+      if (source.name !== "Público") throw new Error("timeout");
+      return { saved: 1, failed: 0 };
+    });
+    const { syncEditions } = await import("../../../lib/editions.js");
+    const { GET } = await import("./route.js");
+
+    try {
+      const json = await (await GET(makeRequest())).json();
+
+      expect(json.succeeded).toEqual(["Público"]);
+      expect(syncEditions).toHaveBeenCalledWith({ computeNumbers: false });
+    } finally {
+      fetchAndSave.mockImplementation(async () => ({ saved: 1, failed: 0 }));
+    }
+  });
+
+  test("one outlet failing every run (Renascença's 8 feeds) doesn't block the numbers", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchAndSave = (await import("../../../lib/fetchFeed.js")).default;
+    fetchAndSave.mockImplementation(async (source) => {
+      if (source.name === "Renascença") throw new Error("Status code 403");
+      return { saved: 1, failed: 0 };
+    });
+    const { syncEditions } = await import("../../../lib/editions.js");
+    const { GET } = await import("./route.js");
+
+    try {
+      const json = await (await GET(makeRequest())).json();
+
+      expect(json.failed.filter((f) => f.startsWith("Renascença"))).toHaveLength(8);
+      expect(syncEditions).toHaveBeenCalledWith({ computeNumbers: true });
+    } finally {
+      fetchAndSave.mockImplementation(async () => ({ saved: 1, failed: 0 }));
+    }
+  });
+
   test("a failing editions step never changes the ingestion result", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { syncEditions } = await import("../../../lib/editions.js");
