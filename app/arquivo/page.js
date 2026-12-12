@@ -105,21 +105,22 @@ export default async function ArquivoPage() {
                 <ol>
                   {month.items.map((edition) => (
                     <li key={edition.date} className="border-t border-zinc-200 dark:border-zinc-800">
-                      <Link href={`/arquivo/${edition.date}`} className="group flex gap-4 py-4">
-                        <div className="w-8 shrink-0 text-center">
-                          <div className="font-serif text-2xl leading-none text-zinc-900 dark:text-zinc-100">
-                            {edition.labels.day}
-                          </div>
-                          <div className="mt-1.5 text-xs text-zinc-400">{edition.labels.weekdayShort}</div>
-                        </div>
+                      {/* Each day by its date, plus its top names when it has numbers:
+                          one calm shape for every row, nothing that reads as random. */}
+                      <Link href={`/arquivo/${edition.date}`} className="group flex items-center gap-3 py-4">
                         <div className="min-w-0 flex-1">
-                          <p className="line-clamp-2 font-serif text-[17px] leading-snug text-zinc-900 group-hover:underline dark:text-zinc-100">
-                            {edition.headline}
+                          <p className="font-serif text-[17px] leading-snug text-zinc-900 group-hover:underline dark:text-zinc-100">
+                            {edition.labels.title}
                           </p>
                           {edition.articleCount !== null ? (
-                            <p className="mt-1.5 text-xs text-zinc-400">{formatCount(edition.articleCount)} notícias</p>
+                            <p className="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">
+                              {[...edition.topNames, `${formatCount(edition.articleCount)} notícias`].join(" · ")}
+                            </p>
                           ) : null}
                         </div>
+                        <span aria-hidden="true" className="shrink-0 text-lg text-zinc-300 dark:text-zinc-600">
+                          ›
+                        </span>
                       </Link>
                     </li>
                   ))}
