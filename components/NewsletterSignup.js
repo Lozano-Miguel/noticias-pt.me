@@ -1,31 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import SubscribeForm, {
+  isNewsletterCooldownActive,
+  setNewsletterCooldown,
+} from "./SubscribeForm";
 
 export default function NewsletterSignup() {
   const [isVisible, setIsVisible] = useState(false);
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | loading | success | error
   const [hasMounted, setHasMounted] = useState(false);
   const [isCooldownActive, setIsCooldownActive] = useState(false);
 
   const timersRef = useRef({ show: null, close: null });
   const triggeredRef = useRef(false);
 
-  function setCooldown24h() {
-    try {
-      localStorage.setItem(
-        "newsletter_cooldown",
-        String(Date.now() + 24 * 60 * 60 * 1000)
-      );
-    } catch {
-      // ignore
-    }
-  }
-
   function triggerVisible() {
     if (triggeredRef.current) return;
     triggeredRef.current = true;
+    // Re-check: the visitor may have subscribed through the homepage box
+    // since this component mounted.
+    if (isNewsletterCooldownActive()) return;
     setIsVisible(true);
   }
 
@@ -48,18 +42,14 @@ export default function NewsletterSignup() {
   useEffect(() => {
     setHasMounted(true);
 
-    try {
-      const raw = localStorage.getItem("newsletter_cooldown");
-      const until = raw ? Number(raw) : 0;
-      if (Number.isFinite(until) && until > Date.now()) {
-        setIsCooldownActive(true);
-        return;
-      }
-    } catch {
-      // ignore
+    if (isNewsletterCooldownActive()) {
+      setIsCooldownActive(true);
+      return;
     }
 
-    timersRef.current.show = setTimeout(() => {
+    const timers = timersRef.current;
+
+    timers.show = setTimeout(() => {
       cleanupTriggers();
       triggerVisible();
     }, 7000);
@@ -68,9 +58,9 @@ export default function NewsletterSignup() {
 
     return () => {
       cleanupTriggers();
-      if (timersRef.current.close) {
-        clearTimeout(timersRef.current.close);
-        timersRef.current.close = null;
+      if (timers.close) {
+        clearTimeout(timers.close);
+        timers.close = null;
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,43 +70,17 @@ export default function NewsletterSignup() {
     return null;
   }
 
-  async function onSubmit(e) {
-    e.preventDefault();
-    if (status === "loading") return;
-
-    setStatus("loading");
-
-    try {
-      const res = await fetch("/api/newsletter/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (res.ok && data?.success) {
-        setStatus("success");
-        setCooldown24h();
-
-        if (timersRef.current.close) {
-          clearTimeout(timersRef.current.close);
-        }
-        timersRef.current.close = setTimeout(() => {
-          setIsVisible(false);
-        }, 3000);
-
-        return;
-      }
-
-      setStatus("error");
-    } catch {
-      setStatus("error");
+  function onSuccess() {
+    if (timersRef.current.close) {
+      clearTimeout(timersRef.current.close);
     }
+    timersRef.current.close = setTimeout(() => {
+      setIsVisible(false);
+    }, 3000);
   }
 
   function dismiss() {
-    setCooldown24h();
+    setNewsletterCooldown();
     setIsVisible(false);
   }
 
@@ -157,39 +121,11 @@ export default function NewsletterSignup() {
           </button>
         </div>
 
-        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-          Receba as principais notícias de Portugal todas as manhãs no seu email.
+        <p className="mt-2 mb-4 text-sm text-zinc-500 dark:text-zinc-400">
+          Recebe as principais notícias de Portugal todas as manhãs no teu email.
         </p>
 
-        <form onSubmit={onSubmit} className="mt-4 flex items-center gap-2">
-          <input
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="O teu email..."
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={status === "loading" || status === "success"}
-            className="bg-zinc-100 dark:bg-zinc-800 text-sm w-full rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-zinc-300 dark:focus:ring-zinc-700"
-          />
-          <button
-            type="submit"
-            disabled={status === "loading" || status === "success"}
-            className="bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium px-4 py-2 rounded-md hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors disabled:opacity-60"
-          >
-            {status === "loading" ? "..." : "Subscrever"}
-          </button>
-        </form>
-
-        {status === "success" ? (
-          <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-            Verifica o teu email para confirmares a subscrição.
-          </p>
-        ) : status === "error" ? (
-          <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-            Erro ao subscrever. Tenta novamente.
-          </p>
-        ) : null}
+        <SubscribeForm onSuccess={onSuccess} />
       </div>
     </div>
   );
