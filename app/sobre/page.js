@@ -1,5 +1,6 @@
 import SiteHeader from "../../components/SiteHeader";
 import sql from "../../lib/db";
+import { getSubscriberCount } from "../../lib/subscribers";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +24,8 @@ function formatRelativeTime(date) {
 }
 
 async function getStats() {
-  const [subscribers, articles] = await Promise.all([
-    sql`
-      select count(*)::int as count
-      from newsletter_subscribers
-      where coalesce(active, true) = true
-    `,
+  const [subscriberCount, articles] = await Promise.all([
+    getSubscriberCount(),
     sql`
       select max(published_at) as last_update
       from articles
@@ -36,7 +33,7 @@ async function getStats() {
   ]);
 
   return {
-    subscriberCount: subscribers[0]?.count ?? 0,
+    subscriberCount,
     lastUpdate: articles[0]?.last_update,
   };
 }
