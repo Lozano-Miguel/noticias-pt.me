@@ -18,6 +18,10 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
 
+vi.mock("../../../lib/editions.js", () => ({
+  syncEditions: vi.fn(async () => ({ created: 1, computed: 1 })),
+}));
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const oldDate = new Date(Date.now() - 10 * DAY_MS).toISOString();
 const recentDate = new Date(Date.now() - 1 * DAY_MS).toISOString();
@@ -78,5 +82,34 @@ describe("GET /api/fetch-feeds", () => {
 
     // Single cleanup path: no call to the cleanup_old_articles() DB function.
     expect(queries.some((q) => q.includes("cleanup_old_articles"))).toBe(false);
+  });
+
+  test("records editions after ingestion and reports the counts", async () => {
+    const { syncEditions } = await import("../../../lib/editions.js");
+    const fetchAndSaveEco = (await import("../../../lib/fetchEco.js")).default;
+    const { GET } = await import("./route.js");
+
+    const response = await GET(makeRequest());
+    const json = await response.json();
+
+    expect(syncEditions).toHaveBeenCalledTimes(1);
+    expect(syncEditions.mock.invocationCallOrder[0]).toBeGreaterThan(fetchAndSaveEco.mock.invocationCallOrder[0]);
+    expect(json.editions).toEqual({ created: 1, computed: 1 });
+  });
+
+  test("a failing editions step never changes the ingestion result", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { syncEditions } = await import("../../../lib/editions.js");
+    const { GET } = await import("./route.js");
+    const baseline = await (await GET(makeRequest())).json();
+    syncEditions.mockRejectedValueOnce(new Error("editions exploded"));
+
+    const response = await GET(makeRequest());
+    const json = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(json.succeeded).toEqual(baseline.succeeded);
+    expect(json.failed).toEqual(baseline.failed);
+    expect(json.editions).toEqual({ error: "editions exploded" });
   });
 });

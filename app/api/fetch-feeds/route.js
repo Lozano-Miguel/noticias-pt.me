@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { syncEditions } from "../../../lib/editions.js";
 import { moveOldArticlesToArchive } from "../../../lib/headlineArchive.js";
 import SOURCES from "../../../lib/sources.js";
 import fetchAndSave from "../../../lib/fetchFeed.js";
@@ -78,7 +79,20 @@ export async function GET(request) {
     failed.push("ECO Sapo - " + reason);
   }
 
+  // Record each morning edition and compute a closed day's numbers once,
+  // right after this run's ingestion (see lib/editions.js). Its own
+  // try/catch: the arquivo must never break the feed ingestion.
+  let editions;
+  try {
+    editions = await syncEditions();
+    console.log(`Editions: created=${editions.created} computed=${editions.computed}`);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.error(`FAILED: editions - ${reason}`);
+    editions = { error: reason };
+  }
+
   revalidatePath("/", "layout");
 
-  return NextResponse.json({ succeeded, failed, timing });
+  return NextResponse.json({ succeeded, failed, timing, editions });
 }
