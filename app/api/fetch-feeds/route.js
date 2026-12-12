@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import sql from "../../../lib/db";
+import { moveOldArticlesToArchive } from "../../../lib/headlineArchive.js";
 import SOURCES from "../../../lib/sources.js";
 import fetchAndSave from "../../../lib/fetchFeed.js";
 import fetchAndSaveEco from "../../../lib/fetchEco.js";
@@ -17,14 +17,13 @@ export async function GET(request) {
   try {
     const cleanupDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
 
-    await sql`
-      delete from articles
-      where coalesce(published_at, created_at) < ${cleanupDate}
-    `;
+    // Move, don't delete: week-old headlines go to headline_archive so the
+    // arquivo keeps them (see lib/headlineArchive.js).
+    const moved = await moveOldArticlesToArchive(cleanupDate);
 
-    console.log("Cleanup done, cutoff:", cleanupDate);
+    console.log(`Cleanup done, moved=${moved}, cutoff:`, cleanupDate);
   } catch (error) {
-    console.error("FAILED: delete old articles -", error.message);
+    console.error("FAILED: archive old articles -", error.message);
   }
 
   const timingSlots = [];
