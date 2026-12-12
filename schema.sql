@@ -42,6 +42,37 @@ CREATE TABLE public.articles (
 
 
 --
+-- Name: editions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.editions (
+    edition_date date NOT NULL,
+    summary_id uuid NOT NULL,
+    article_count integer,
+    source_count integer,
+    top_story jsonb,
+    names jsonb,
+    stats_computed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now()
+);
+
+
+--
+-- Name: headline_archive; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.headline_archive (
+    url text NOT NULL,
+    title text NOT NULL,
+    source text NOT NULL,
+    category text,
+    published_at timestamp with time zone,
+    created_at timestamp with time zone,
+    archived_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: newsletter_subscribers; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -104,6 +135,30 @@ ALTER TABLE ONLY public.newsletter_subscribers
 
 ALTER TABLE ONLY public.summaries
     ADD CONSTRAINT summaries_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: editions editions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.editions
+    ADD CONSTRAINT editions_pkey PRIMARY KEY (edition_date);
+
+
+--
+-- Name: headline_archive headline_archive_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.headline_archive
+    ADD CONSTRAINT headline_archive_pkey PRIMARY KEY (url);
+
+
+--
+-- Name: editions editions_summary_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.editions
+    ADD CONSTRAINT editions_summary_id_fkey FOREIGN KEY (summary_id) REFERENCES public.summaries(id) ON DELETE CASCADE;
 
 
 --
