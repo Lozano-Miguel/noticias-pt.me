@@ -84,7 +84,8 @@ export async function GET(request) {
   // try/catch: the arquivo must never break the feed ingestion.
   let editions;
   try {
-    editions = await syncEditions();
+    // No numbers from a run where every source failed (see lib/editions.js).
+    editions = await syncEditions({ computeNumbers: succeeded.length > 0 });
     console.log(`Editions: created=${editions.created} computed=${editions.computed}`);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);

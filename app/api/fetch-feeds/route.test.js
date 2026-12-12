@@ -93,8 +93,23 @@ describe("GET /api/fetch-feeds", () => {
     const json = await response.json();
 
     expect(syncEditions).toHaveBeenCalledTimes(1);
+    expect(syncEditions).toHaveBeenCalledWith({ computeNumbers: true });
     expect(syncEditions.mock.invocationCallOrder[0]).toBeGreaterThan(fetchAndSaveEco.mock.invocationCallOrder[0]);
     expect(json.editions).toEqual({ created: 1, computed: 1 });
+  });
+
+  test("when every source fails (vault offline), numbers wait for a run that fetched something", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchAndSave = (await import("../../../lib/fetchFeed.js")).default;
+    fetchAndSave.mockRejectedValue(new Error("getaddrinfo EAI_AGAIN"));
+    const { syncEditions } = await import("../../../lib/editions.js");
+    const { GET } = await import("./route.js");
+
+    const json = await (await GET(makeRequest())).json();
+
+    expect(json.succeeded).toEqual([]);
+    expect(syncEditions).toHaveBeenCalledWith({ computeNumbers: false });
+    fetchAndSave.mockResolvedValue({ saved: 1, failed: 0 });
   });
 
   test("a failing editions step never changes the ingestion result", async () => {
