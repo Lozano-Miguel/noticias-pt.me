@@ -85,11 +85,14 @@ export async function GET(request) {
   let editions;
   try {
     // Numbers are stored once, so only compute them from a run where at
-    // least half the sources answered (a flaky network otherwise freezes a
-    // day with most headlines missing). Not "no failures": one outlet can
-    // fail every run (Renascença's 8 feeds returned 403 in testing) and
+    // least half the *outlets* answered (a flaky network otherwise freezes a
+    // day with most headlines missing). Outlets, not feeds: Notícias ao
+    // Minuto alone has 10 of the feeds. Not "no failures" either: one outlet
+    // can fail every run (Renascença's 8 feeds returned 403 in testing) and
     // that alone must not block the numbers forever.
-    editions = await syncEditions({ computeNumbers: succeeded.length >= failed.length });
+    const answered = new Set(succeeded);
+    const silent = new Set(failed.map((entry) => entry.split(" - ")[0]).filter((name) => !answered.has(name)));
+    editions = await syncEditions({ computeNumbers: answered.size >= silent.size });
     console.log(`Editions: created=${editions.created} computed=${editions.computed}`);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);

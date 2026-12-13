@@ -132,6 +132,27 @@ describe("GET /api/fetch-feeds", () => {
     }
   });
 
+  test("counts outlets, not feeds: two big outlets answering alone don't make a quorum", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchAndSave = (await import("../../../lib/fetchFeed.js")).default;
+    // Notícias ao Minuto (10 feeds) and RTP (6 feeds) answer; every other outlet times out.
+    fetchAndSave.mockImplementation(async (source) => {
+      if (source.name !== "Notícias ao Minuto" && source.name !== "RTP Notícias") throw new Error("timeout");
+      return { saved: 1, failed: 0 };
+    });
+    const { syncEditions } = await import("../../../lib/editions.js");
+    const { GET } = await import("./route.js");
+
+    try {
+      const json = await (await GET(makeRequest())).json();
+
+      expect(json.succeeded.length).toBeGreaterThanOrEqual(json.failed.length); // more feeds answered…
+      expect(syncEditions).toHaveBeenCalledWith({ computeNumbers: false }); // …but only 2 of 11 outlets
+    } finally {
+      fetchAndSave.mockImplementation(async () => ({ saved: 1, failed: 0 }));
+    }
+  });
+
   test("one outlet failing every run (Renascença's 8 feeds) doesn't block the numbers", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const fetchAndSave = (await import("../../../lib/fetchFeed.js")).default;
