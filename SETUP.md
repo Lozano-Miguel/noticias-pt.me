@@ -31,7 +31,8 @@ createdb db_noticias            # ou: psql -c "create database db_noticias;"
 psql db_noticias -f schema.sql
 ```
 
-Isto cria as três tabelas (`articles`, `newsletter_subscribers`, `summaries`) com os
+Isto cria as cinco tabelas (`articles`, `editions`, `headline_archive`,
+`newsletter_subscribers`, `summaries`) com os
 índices e constraints certos. Não há dados de seed — o cron de feeds preenche `articles`
 na primeira execução.
 
@@ -46,6 +47,39 @@ na primeira execução.
 > ```
 >
 > Sem a coluna `confirmed_at`, as rotas de subscrição/confirmação/envio falham todas.
+>
+> **Para o arquivo (dezembro de 2026):** antes de fazer deploy desta versão, cria as duas
+> tabelas novas. `editions` guarda uma linha por edição da newsletter (e os números de
+> cada dia); `headline_archive` guarda uma cópia curta de cada título quando a limpeza
+> semanal o tira de `articles`.
+>
+> ```sql
+> create table if not exists editions (
+>   edition_date      date primary key,
+>   summary_id        uuid not null references summaries(id) on delete cascade,
+>   article_count     integer,
+>   source_count      integer,
+>   top_story         jsonb,
+>   names             jsonb,
+>   stats_computed_at timestamptz,
+>   created_at        timestamptz default now()
+> );
+> create table if not exists headline_archive (
+>   url          text primary key,
+>   title        text not null,
+>   source       text not null,
+>   category     text,
+>   published_at timestamptz,
+>   created_at   timestamptz,
+>   archived_at  timestamptz not null default now()
+> );
+> -- o fetch-feeds pergunta a cada 15 minutos quando começou o arquivo;
+> -- sem este índice leria a tabela inteira de cada vez
+> create index if not exists headline_archive_archived_at_idx on headline_archive (archived_at);
+> ```
+>
+> Sem estas tabelas, o `/arquivo` fica vazio e a limpeza de `articles` falha (e fica
+> registada no log do cron de feeds).
 
 ## 4. Variáveis de ambiente
 
